@@ -299,13 +299,13 @@ body[data-theme=light] #sheet>div{background:rgba(244,241,236,.98)}
 body[data-theme=light] #sheet button,body[data-theme=light] .xbtn{background:rgba(0,0,0,.08);color:var(--ink)}
 body[data-theme=light] .toast{background:rgba(255,255,255,.95);color:#17151a}
 body[data-theme=light] .strip,body[data-theme=light] .card{background:rgba(0,0,0,.06)}
-.ring{position:absolute;inset:-12%;pointer-events:none;display:none}
-body.ring .ring{display:block}
-.ring i{position:absolute;left:50%;top:0;width:4px;height:50%;margin-left:-2px;transform-origin:50% 100%;transform:rotate(var(--a))}
-.ring b{display:block;height:11%;border-radius:3px;background:var(--accent);opacity:.9;transform-origin:50% 100%;animation:rb 1s ease-in-out infinite alternate}
+.eqring{position:absolute;inset:-12%;pointer-events:none;display:none}
+body.ring .eqring{display:block}
+.eqring i{position:absolute;left:50%;top:0;width:4px;height:50%;margin-left:-2px;transform-origin:50% 100%;transform:rotate(var(--a))}
+.eqring b{display:block;height:11%;border-radius:3px;background:var(--accent);opacity:.9;transform-origin:50% 100%;animation:rb 1s ease-in-out infinite alternate}
 @keyframes rb{from{transform:scaleY(.25)}to{transform:scaleY(1.5)}}
-body.paused .ring b{animation-play-state:paused;transform:scaleY(.3)}
-body.overlay .ring,body.vinyl .ring,body[data-lay="3"] .ring,body[data-lay="4"] .ring,body.idle .ring{display:none!important}
+body.paused .eqring b{animation-play-state:paused;transform:scaleY(.3)}
+body.overlay .eqring,body.vinyl .eqring,body[data-lay="3"] .eqring,body[data-lay="4"] .eqring,body.idle .eqring{display:none!important}
 body.grain::after{content:"";position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 body.overlay.grain::after{display:none}
 #hs{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(11,10,12,.92);backdrop-filter:blur(18px)}
@@ -1284,7 +1284,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
   }, 700);
 
   /* ===== Equalizer-ring (decoratief), PWA ===== */
-  const ring = document.createElement('div'); ring.className = 'ring';
+  const ring = document.createElement('div'); ring.className = 'eqring';
   for (let i = 0; i < 60; i++) {
     const a = document.createElement('i'), b = document.createElement('b');
     a.style.setProperty('--a', i * 6 + 'deg');
