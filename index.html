@@ -8,7 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Spotify HUD</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
@@ -280,6 +282,61 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
   .clock b{font-size:1.6rem}.clock span{display:none}
   .ctl{justify-content:flex-start;margin-top:10px}.ctl button{width:40px;height:40px}.ctl .main{width:48px;height:48px}
 }
+
+/* ===== Sfeer: thema's, licht, equalizer-ring, korrel ===== */
+.art{overflow:visible}.art img{border-radius:inherit}
+#hud{overflow-x:clip}
+body[data-theme=sunset]{--accent:#ff7a59}
+body[data-theme=ocean]{--accent:#3aa0ff}
+body[data-theme=light]{--ink:#17151a;--muted:rgba(23,21,26,.68);--faint:rgba(23,21,26,.44);--base:#f4f1ec;color-scheme:light}
+body[data-theme=light] .bg{filter:blur(70px) saturate(1.3) brightness(1.15)}
+body[data-theme=light] #bgs::after{background:linear-gradient(180deg,rgba(244,241,236,.5),rgba(244,241,236,.88))}
+body[data-theme=light] .bar{background:rgba(0,0,0,.12)}
+body[data-theme=light] .ctl button:not(.main),body[data-theme=light] #menu{background:rgba(0,0,0,.08);color:var(--ink)}
+body[data-theme=light] #hist li{background:rgba(0,0,0,.05)}
+body[data-theme=light] :is(#day,#pair,#obs,#dc){background:rgba(244,241,236,.95)}
+body[data-theme=light] #sheet>div{background:rgba(244,241,236,.98)}
+body[data-theme=light] #sheet button,body[data-theme=light] .xbtn{background:rgba(0,0,0,.08);color:var(--ink)}
+body[data-theme=light] .toast{background:rgba(255,255,255,.95);color:#17151a}
+body[data-theme=light] .strip,body[data-theme=light] .card{background:rgba(0,0,0,.06)}
+.ring{position:absolute;inset:-12%;pointer-events:none;display:none}
+body.ring .ring{display:block}
+.ring i{position:absolute;left:50%;top:0;width:4px;height:50%;margin-left:-2px;transform-origin:50% 100%;transform:rotate(var(--a))}
+.ring b{display:block;height:11%;border-radius:3px;background:var(--accent);opacity:.9;transform-origin:50% 100%;animation:rb 1s ease-in-out infinite alternate}
+@keyframes rb{from{transform:scaleY(.25)}to{transform:scaleY(1.5)}}
+body.paused .ring b{animation-play-state:paused;transform:scaleY(.3)}
+body.overlay .ring,body.vinyl .ring,body[data-lay="3"] .ring,body[data-lay="4"] .ring,body.idle .ring{display:none!important}
+body.grain::after{content:"";position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body.overlay.grain::after{display:none}
+#hs{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(11,10,12,.92);backdrop-filter:blur(18px)}
+#hs .daycard{width:min(560px,100%)}
+#hs p{color:var(--muted);line-height:1.5;margin:8px 0;font-size:.9rem}
+#hs label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;color:var(--muted);font-size:.95rem}
+#hs select,#hs input[type=text]{background:rgba(0,0,0,.35);color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px;font:inherit;font-size:16px}
+#hs input[type=checkbox]{flex:none;width:22px;height:22px;padding:0}
+#hs input[readonly]{width:100%;margin:10px 0}
+#hs .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#hs input[type=text]{width:100%}
+#fc{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(11,10,12,.92);backdrop-filter:blur(18px)}
+#fc .daycard{width:min(560px,100%)}
+#fc p{color:var(--muted);line-height:1.5;margin:8px 0;font-size:.9rem}
+#fc label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;color:var(--muted);font-size:.95rem}
+#fc select,#fc input[type=text]{background:rgba(0,0,0,.35);color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px;font:inherit;font-size:16px}
+#fc input[type=checkbox]{flex:none;width:22px;height:22px;padding:0}
+#fc input[readonly]{width:100%;margin:10px 0}
+#fc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#fc input[type=text]{width:100%}
+#hs .daycard{width:min(760px,100%)}
+#hs input[type=date],#fc input[type=number]{background:rgba(0,0,0,.35);color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px;font:inherit;font-size:16px;flex:none}
+#fc input[type=number]{width:84px}
+#hs .f{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#hs select{flex:1;min-width:130px}
+.hl{max-height:52vh;overflow:auto;margin-top:10px}
+.hrow{display:grid;grid-template-columns:7.5em 1fr auto;gap:12px;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.08);font-size:.92rem;cursor:pointer}
+.hrow:hover{background:rgba(255,255,255,.05)}
+.hrow>:first-child{color:var(--faint);font-variant-numeric:tabular-nums}.hrow>:last-child{color:var(--muted)}
+.hrow>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
 </style>
 </head>
 <body>
@@ -340,6 +397,8 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
   <div id="sheet" hidden><div></div></div>
   <div id="obs" hidden><div class="daycard"></div></div>
   <div id="dc" hidden><div class="daycard"></div></div>
+  <div id="hs" hidden><div class="daycard"></div></div>
+  <div id="fc" hidden><div class="daycard"></div></div>
   <div id="pair" hidden><div class="daycard"></div></div>
   <div id="dbg" hidden style="position:fixed;left:12px;bottom:12px;z-index:9;background:rgba(0,0,0,.85);padding:10px 14px;border-radius:8px;font:12px/1.5 monospace;white-space:pre"></div>
   <div class="toast" id="toast"></div>
@@ -726,14 +785,14 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
   }, 250);
 
   // voorkeuren en sneltoetsen
-  let prefs = { lyr: 1, clock: 1, hist: 1, theme: 0, lay: 0 };
+  let prefs = { lyr: 1, clock: 1, hist: 1, theme: 0, lay: 0, ring: 1, grain: 1 };
   try { Object.assign(prefs, JSON.parse(LS.get('hud_prefs') || '{}')); } catch {}
-  const themes = ['', 'neon', 'mono'];
+  const themes = ['', 'neon', 'mono', 'light', 'sunset', 'ocean'];
   const applyPrefs = () => {
     body.classList.toggle('lyr', !!prefs.lyr);
     body.classList.toggle('noclock', !prefs.clock);
     body.classList.toggle('nohist', !prefs.hist);
-    body.dataset.theme = themes[prefs.theme]; body.dataset.lay = prefs.lay || 0;
+    body.dataset.theme = themes[prefs.theme]; body.dataset.lay = prefs.lay || 0; body.classList.toggle('ring', !!prefs.ring); body.classList.toggle('grain', !!prefs.grain);
     LS.set('hud_prefs', JSON.stringify(prefs));
   };
   applyPrefs();
@@ -766,7 +825,9 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
     else if (k === 'l') prefs.lyr = +!prefs.lyr;
     else if (k === 'c') prefs.clock = +!prefs.clock;
     else if (k === 'h') prefs.hist = +!prefs.hist;
-    else if (k === 't') prefs.theme = (prefs.theme + 1) % themes.length;
+    else if (k === 't') { prefs.theme = (prefs.theme + 1) % themes.length; toast('Thema: ' + ['cover', 'neon', 'zwart-wit', 'licht', 'zonsondergang', 'oceaan'][prefs.theme]); }
+    else if (k === 'b') prefs.ring = +!prefs.ring;
+    else if (k === 'n') prefs.grain = +!prefs.grain;
     else if (k === 'y') { prefs.lay = ((prefs.lay || 0) + 1) % 5; toast('Layout: ' + ['standaard', 'minimaal', 'poster', 'ticker', 'klok'][prefs.lay]); }
     else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); return; }
     else return;
@@ -876,7 +937,7 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
     const e = $('#fz'); if (!fz) { e.textContent = ''; return; }
     const left = fz.end - Date.now();
     if (left <= 0) {
-      if (!fz.ph) { toast(`Focus klaar · ${log.filter(l => l.s >= fz.start).length} nummers · 5 min pauze`); fz = { ph: 1, start: Date.now(), end: Date.now() + 3e5 }; }
+      if (!fz.ph) { toast(`Focus klaar · ${log.filter(l => l.s >= fz.start).length} nummers · pauze van ${fcfg.brk} min`); fz = { ph: 1, start: Date.now(), end: Date.now() + fcfg.brk * 6e4 }; }
       else { toast('Pauze voorbij'); fz = null; }
       return;
     }
@@ -891,7 +952,7 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
     else if (k === 'p') poster();
     else if (k === 'e') exportLog();
     else if (k === 'm') { if (!cur) return toast('Er speelt niets'); cur.bm = cur.bm || []; cur.bm.push(Math.round(nowMs() / 1e3)); saveLog(); toast('★ Moment opgeslagen bij ' + fmt(nowMs())); }
-    else if (k === 'z') { fz = fz ? null : { ph: 0, start: Date.now(), end: Date.now() + 15e5 }; toast(fz ? 'Focus gestart: 25 minuten' : 'Focus gestopt'); }
+    else if (k === 'z') { if (fz) { fz = null; toast('Focus gestopt'); } else focusOpen(); }
   });
   window.addEventListener('beforeunload', saveLog);
 
@@ -1072,7 +1133,7 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
   /* ===== Telefoon: menu met knoppen (de sneltoetsen bestaan daar niet) en sluitknoppen ===== */
   const items = [['Mijn dag', 'd'], ['Songtekst', 'l'], ['Layout', 'y'], ['Thema', 't'], ['Klok', 'c'], ['Vinyl', 'r'],
     ['Poster nu', 'p'], ['Weekposter', 'w'], ['Moment ★', 'm'], ['Focus', 'z'], ['Screensaver', 's'], ['Fullscreen', 'f'],
-    ['Koppelen', 'k'], ['OBS-link', 'o'], ['Discord', 'g'], ['Export CSV', 'e'], ['Opnieuw verbinden', 'x']];
+    ['Koppelen', 'k'], ['OBS-link', 'o'], ['Discord', 'g'], ['Zoeken', '/'], ['Equalizer-ring', 'b'], ['Korrel', 'n'], ['Export CSV', 'e'], ['Opnieuw verbinden', 'x']];
   const sheet = $('#sheet');
   items.forEach(([label, k]) => {
     const b = document.createElement('button'); b.textContent = label;
@@ -1081,7 +1142,7 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
   });
   $('#menu').onclick = () => { sheet.hidden = !sheet.hidden; };
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.hidden = true; });
-  ['#day', '#pair', '#obs', '#dc'].forEach(sel => {
+  ['#day', '#pair', '#obs', '#dc', '#hs', '#fc'].forEach(sel => {
     const b = document.createElement('button'); b.className = 'xbtn'; b.textContent = '×'; b.setAttribute('aria-label', 'Sluiten');
     b.onclick = () => { $(sel).hidden = true; }; $(sel).appendChild(b);
   });
@@ -1180,9 +1241,9 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
   });
 
   /* ===== Bediening (Premium), zoeken, like, idle-klok ===== */
-  async function ctl(method, path) {
+  async function ctl(method, path, body) {
     try {
-      const r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + await getToken() } });
+      const r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + await getToken(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
       if (r.status === 403) {
         if (!LS.get('hud_ctl')) { toast('Bediening activeren: je moet één keer opnieuw inloggen'); setTimeout(() => startAuth(LS.get('hud_client_id')), 1800); }
         else toast('Bediening vraagt Spotify Premium en een actief apparaat');
@@ -1221,6 +1282,96 @@ body.idle .clock b{font-size:clamp(4rem,18vw,16rem)}
       try { const c = await api('/me/tracks/contains?ids=' + state.id); if (likeFor === state.id) setLike(!!(c && c[0])); } catch {}
     }
   }, 700);
+
+  /* ===== Equalizer-ring (decoratief), PWA ===== */
+  const ring = document.createElement('div'); ring.className = 'ring';
+  for (let i = 0; i < 60; i++) {
+    const a = document.createElement('i'), b = document.createElement('b');
+    a.style.setProperty('--a', i * 6 + 'deg');
+    b.style.animationDelay = (-Math.random() * 1.4).toFixed(2) + 's'; b.style.animationDuration = (.7 + Math.random() * .8).toFixed(2) + 's';
+    a.appendChild(b); ring.appendChild(a);
+  }
+  $('.art').appendChild(ring);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    const b = document.createElement('button'); b.textContent = 'App installeren';
+    b.onclick = () => { sheet.hidden = true; e.prompt(); };
+    sheet.firstElementChild.appendChild(b);
+  });
+
+  /* ===== Focus met auto-pauze en zoekbare luistergeschiedenis ===== */
+  var fcfg = { focus: 25, brk: 5, auto: 1 }; try { Object.assign(fcfg, JSON.parse(LS.get('hud_fc') || '{}')); } catch {}
+  const mkE = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+  const selE = opts => { const x = document.createElement('select'); opts.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; x.appendChild(o); }); return x; };
+  function focusOpen() {
+    const box = $('#fc'), card = box.firstElementChild; box.hidden = false; card.replaceChildren();
+    const num = v => { const i = mkE('input'); i.type = 'number'; i.min = 1; i.max = 180; i.value = v; return i; };
+    const lab = (t, c) => { const l = mkE('label'); l.append(mkE('span', t), c); return l; };
+    const f = num(fcfg.focus), b = num(fcfg.brk), a = mkE('input'); a.type = 'checkbox'; a.checked = !!fcfg.auto;
+    const clamp = v => Math.min(180, Math.max(1, Math.round(Number(v)) || 1));
+    const go = mkE('button', 'Start focus');
+    go.onclick = () => {
+      fcfg = { focus: clamp(f.value), brk: clamp(b.value), auto: +a.checked }; LS.set('hud_fc', JSON.stringify(fcfg));
+      fz = { ph: 0, start: Date.now(), end: Date.now() + fcfg.focus * 6e4 }; box.hidden = true; toast(`Focus gestart: ${fcfg.focus} minuten`);
+    };
+    card.append(mkE('h2', 'Focus'), lab('Werken (minuten)', f), lab('Pauze (minuten)', b), lab('Muziek pauzeert tijdens de pauze', a), go,
+      mkE('p', 'Automatisch pauzeren en hervatten vraagt Spotify Premium en een actief apparaat. Zonder dat loopt alleen de timer. Druk nogmaals op Z om te stoppen.'));
+  }
+  let fzPh = null, fzPaused = false;
+  setInterval(() => {
+    const ph = fz ? fz.ph : null;
+    if (ph === fzPh) return;
+    const prev = fzPh; fzPh = ph;
+    if (!fcfg.auto) return;
+    if (ph === 1 && state.playing) {
+      ctl('PUT', '/me/player/pause').then(ok => { if (ok) { fzPaused = true; state.playing = false; body.classList.add('paused'); } });
+    } else if (ph === null && prev === 1 && fzPaused) {
+      fzPaused = false; ctl('PUT', '/me/player/play').then(ok => { if (ok) { toast('Pauze voorbij, de muziek gaat verder'); setTimeout(refreshNow, 900); } });
+    }
+  }, 1000);
+
+  function searchOpen() {
+    const box = $('#hs'), card = box.firstElementChild;
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false; card.replaceChildren();
+    const q = mkE('input'); q.type = 'text'; q.placeholder = 'Zoek op nummer, artiest of album'; q.autocomplete = 'off'; q.spellcheck = false;
+    const view = selE([['log', 'Chronologisch'], ['tracks', 'Meest gespeelde nummers'], ['artists', 'Meest gespeelde artiesten']]);
+    const per = selE([['all', 'Alle tijd'], ['today', 'Vandaag'], ['yday', 'Gisteren'], ['7', 'Laatste 7 dagen'], ['30', 'Laatste 30 dagen']]);
+    const date = mkE('input'); date.type = 'date'; date.title = 'Kies een dag';
+    const info = mkE('p'), list = mkE('div', null, 'hl');
+    const row = (a, b, c, id) => {
+      const r = mkE('div', null, 'hrow'); r.append(mkE('span', a), mkE('div', b), mkE('span', c));
+      if (id) r.onclick = async () => { if (await ctl('PUT', '/me/player/play', { uris: ['spotify:track:' + id] })) { toast('Afspelen…'); box.hidden = true; setTimeout(refreshNow, 900); } };
+      return r;
+    };
+    const render = () => {
+      const t = q.value.trim().toLowerCase(), sod = startOfDay(); let from = 0, to = Infinity;
+      if (date.value) { const [Y, M, D] = date.value.split('-').map(Number); from = new Date(Y, M - 1, D).getTime(); to = new Date(Y, M - 1, D + 1).getTime(); }
+      else if (per.value === 'today') from = sod;
+      else if (per.value === 'yday') { const y = new Date(sod); y.setDate(y.getDate() - 1); from = y.getTime(); to = sod; }
+      else if (per.value !== 'all') from = Date.now() - Number(per.value) * 864e5;
+      const rows = log.filter(e => e.s >= from && e.s < to && (!t || (e.t + ' ' + e.a + ' ' + e.al).toLowerCase().includes(t)));
+      list.replaceChildren();
+      info.textContent = rows.length ? `${rows.length} luisterbeurten · ${Math.round(rows.reduce((n, e) => n + e.sec, 0) / 60)} min. Tik op een nummer om het af te spelen (Premium).` : (log.length ? 'Geen resultaten.' : 'Je geschiedenis begint zodra de HUD openstaat.');
+      if (view.value === 'log') {
+        rows.slice(-150).reverse().forEach(e => list.append(row(new Date(e.s).toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + hm(e.s), e.t + ' · ' + e.a, Math.round(e.sec / 60) + ' min', e.id)));
+      } else {
+        const m = {};
+        rows.forEach(e => { const k = view.value === 'tracks' ? e.id : e.a.split(', ')[0]; const o = m[k] || (m[k] = { n: 0, sec: 0, t: view.value === 'tracks' ? e.t + ' · ' + e.a : k, id: view.value === 'tracks' ? e.id : null }); o.n++; o.sec += e.sec; });
+        Object.values(m).sort((a, b) => b.n - a.n || b.sec - a.sec).slice(0, 100).forEach((o, i) => list.append(row('#' + (i + 1), o.t, o.n + '× · ' + Math.round(o.sec / 60) + ' min', o.id)));
+      }
+    };
+    [q, view, per, date].forEach(c => c.addEventListener('input', () => { if (c === date && date.value) per.value = 'all'; render(); }));
+    const f = mkE('div', null, 'f'); f.append(view, per, date);
+    card.append(mkE('h2', 'Luistergeschiedenis'), q, f, info, list); render(); q.focus();
+  }
+  document.addEventListener('keydown', e => {
+    const typing = e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT';
+    if (e.key === 'Escape') { $('#hs').hidden = true; $('#fc').hidden = true; return; }
+    if (typing || e.ctrlKey || e.metaKey) return;
+    if (e.key === '/') { e.preventDefault(); searchOpen(); }
+  });
 
   init().catch(e => showSetup('Fout bij starten: ' + e.message));
 })();

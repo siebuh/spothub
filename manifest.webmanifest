@@ -1,0 +1,25 @@
+{
+ "name": "Spotify HUD",
+ "short_name": "HUD",
+ "description": "Now playing, statistieken en bediening voor Spotify op elk scherm",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b0a0c",
+ "theme_color": "#0b0a0c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
