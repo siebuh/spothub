@@ -249,8 +249,6 @@ body[data-ov=text].overlay h1,body[data-ov=text].overlay .artist{text-shadow:0 2
 
 /* ===== Polish, tablet/tv/landscape, bediening ===== */
 html{font-size:clamp(15px,.6vmin + 11px,26px)}
-.bg{animation:kb 45s ease-in-out infinite alternate}
-@keyframes kb{from{transform:scale(1.02) translate(-1%,-1%)}to{transform:scale(1.14) translate(1.5%,1%)}}
 .art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 42%)}
 .bar{position:relative;overflow:visible;cursor:pointer;height:5px}
 .bar::before{content:"";position:absolute;inset:-14px 0}
@@ -299,15 +297,6 @@ body[data-theme=light] #sheet>div{background:rgba(244,241,236,.98)}
 body[data-theme=light] #sheet button,body[data-theme=light] .xbtn{background:rgba(0,0,0,.08);color:var(--ink)}
 body[data-theme=light] .toast{background:rgba(255,255,255,.95);color:#17151a}
 body[data-theme=light] .strip,body[data-theme=light] .card{background:rgba(0,0,0,.06)}
-.eqring{position:absolute;inset:-12%;pointer-events:none;display:none}
-body.ring .eqring{display:block}
-.eqring i{position:absolute;left:50%;top:0;width:4px;height:50%;margin-left:-2px;transform-origin:50% 100%;transform:rotate(var(--a))}
-.eqring b{display:block;height:11%;border-radius:3px;background:var(--accent);opacity:.9;transform-origin:50% 100%;animation:rb 1s ease-in-out infinite alternate}
-@keyframes rb{from{transform:scaleY(.25)}to{transform:scaleY(1.5)}}
-body.paused .eqring b{animation-play-state:paused;transform:scaleY(.3)}
-body.overlay .eqring,body.vinyl .eqring,body[data-lay="3"] .eqring,body[data-lay="4"] .eqring,body.idle .eqring{display:none!important}
-body.grain::after{content:"";position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-body.overlay.grain::after{display:none}
 #hs{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(11,10,12,.92);backdrop-filter:blur(18px)}
 #hs .daycard{width:min(560px,100%)}
 #hs p{color:var(--muted);line-height:1.5;margin:8px 0;font-size:.9rem}
@@ -337,6 +326,24 @@ body.overlay.grain::after{display:none}
 .hrow>:first-child{color:var(--faint);font-variant-numeric:tabular-nums}.hrow>:last-child{color:var(--muted)}
 .hrow>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
+
+/* ===== Strak en licht: geen zware effecten ===== */
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.swap{animation-duration:.35s}
+.art img{transition:opacity .35s}
+.bg{transition:opacity .8s ease}
+#hist li{backdrop-filter:none}
+body.saver .now,body.saver .history,body.saver .clock{animation:drift 90s ease-in-out infinite alternate}
+body.saver #hud{animation:none}
+.now,.history{transition:opacity .4s}
+body:not(.live) .now,body:not(.live) .history{opacity:0}
+h1{font-size:clamp(2rem,4.2vw,4.2rem);font-weight:750;letter-spacing:-.03em}
+.hint{display:none!important}
+#menu{display:block;opacity:.4;transition:opacity .2s}#menu:hover,#menu:focus-visible{opacity:1}
+@media (min-width:701px){#sheet{align-items:center;justify-content:center}#sheet>div{width:min(580px,92vw);border-radius:20px;padding-bottom:18px}}
+#sheet button{display:flex;flex-direction:column;align-items:center;gap:2px}
+#sheet small{opacity:.5;font-size:.7rem;font-weight:400}
+@media (max-width:700px){.art{width:min(100%,32dvh)}}
 </style>
 </head>
 <body>
@@ -597,6 +604,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
   }
 
   function applyPlayback(d) {
+    if (d && d.item && !d._f && Date.now() < holdUntil && d.item.id !== holdId) return; // Spotify loopt even achter: geen terugspringen
     if (!d || !d.item) {
       // Spotify geeft soms even een lege respons terwijl er wel muziek speelt:
       // pas na 3 lege polls (~10 sec) tonen we de lege staat
@@ -669,7 +677,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
     try {
       const d = await api('/me/player/currently-playing?additional_types=episode');
       $('#status').textContent = '';
-      rl = 0;
+      rl = 0; polled = true; body.classList.add('live');
       applyPlayback(d);
       if (state.playing && state.duration) { const rem = state.duration - nowMs(); if (rem > 0 && rem < 4000) delay = Math.max(900, rem + 400); }
     } catch (e) {
@@ -735,7 +743,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
   // luisterstatistieken per dag, lokaal opgeslagen
   let st = {}; try { st = JSON.parse(LS.get('hud_stats') || '{}'); } catch {}
   if (st.d !== day()) st = { d: day(), s: 0, ids: [] };
-  const showStats = () => $('#stats').textContent = `Vandaag ${st.ids.length} nummers · ${Math.round(st.s / 60)} min` + (typeof repTxt === 'string' ? repTxt : '');
+  const showStats = () => $('#stats').textContent = `Vandaag ${st.ids.length} ${st.ids.length === 1 ? 'nummer' : 'nummers'} · ${Math.round(st.s / 60)} min` + (typeof repTxt === 'string' ? repTxt : '');
   showStats();
   setInterval(() => {
     if (st.d !== day()) st = { d: day(), s: 0, ids: [] };
@@ -762,7 +770,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
         .map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean)
         .map(m => [m[1] * 60000 + m[2] * 1000, m[3] || '♪']);
     } catch {}
-    if (!lines.length && id === state.id) box.textContent = 'Geen gesynchroniseerde songtekst gevonden.';
+    
   }
   setInterval(() => {
     if (state.id !== lastId) { lastId = state.id; lines = []; $('#lyr').replaceChildren(); if (state.id) loadLyrics(); }
@@ -792,7 +800,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
     body.classList.toggle('lyr', !!prefs.lyr);
     body.classList.toggle('noclock', !prefs.clock);
     body.classList.toggle('nohist', !prefs.hist);
-    body.dataset.theme = themes[prefs.theme]; body.dataset.lay = prefs.lay || 0; body.classList.toggle('ring', !!prefs.ring); body.classList.toggle('grain', !!prefs.grain);
+    body.dataset.theme = themes[prefs.theme]; body.dataset.lay = prefs.lay || 0;
     LS.set('hud_prefs', JSON.stringify(prefs));
   };
   applyPrefs();
@@ -826,8 +834,6 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
     else if (k === 'c') prefs.clock = +!prefs.clock;
     else if (k === 'h') prefs.hist = +!prefs.hist;
     else if (k === 't') { prefs.theme = (prefs.theme + 1) % themes.length; toast('Thema: ' + ['cover', 'neon', 'zwart-wit', 'licht', 'zonsondergang', 'oceaan'][prefs.theme]); }
-    else if (k === 'b') prefs.ring = +!prefs.ring;
-    else if (k === 'n') prefs.grain = +!prefs.grain;
     else if (k === 'y') { prefs.lay = ((prefs.lay || 0) + 1) % 5; toast('Layout: ' + ['standaard', 'minimaal', 'poster', 'ticker', 'klok'][prefs.lay]); }
     else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); return; }
     else return;
@@ -853,10 +859,11 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
     showStats();
     const mine = cur;
     setTimeout(() => { if (cur === mine) mine.c = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); }, 2500);
-    $('#next').textContent = '';
+    $('#next').textContent = ''; nextItem = null;
     setTimeout(async () => {
       try {
         const q = await api('/me/queue'), n = q && q.queue && q.queue[0];
+        nextItem = n || null;
         if (n && cur === mine) $('#next').textContent = 'Hierna: ' + n.name + ' · ' + ((n.artists && n.artists[0].name) || (n.show && n.show.name) || '');
       } catch {}
     }, 1500);
@@ -956,57 +963,14 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
   });
   window.addEventListener('beforeunload', saveLog);
 
-  /* ===== Vinyl ===== */
-  let p3 = { vinyl: 0 }; try { Object.assign(p3, JSON.parse(LS.get('hud_p3') || '{}')); } catch {}
-  const apply3 = () => { body.classList.toggle('vinyl', !!p3.vinyl); LS.set('hud_p3', JSON.stringify(p3)); };
-  // vinyl: sleep de hoes, met traagheid, vervorming en een gesynthetiseerd scratch-geluid (niet de Spotify-audio zelf)
-  const art3 = $('.art'); let ang = 0, vel = 0, drag = null, actx = null, nodes = null, lt = performance.now();
-  function scratchAudio() {
-    if (actx) return; actx = new AudioContext();
-    const b = actx.createBuffer(1, actx.sampleRate, actx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = actx.createBufferSource(); src.buffer = b; src.loop = true;
-    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
-    const g = actx.createGain(); g.gain.value = 0; src.connect(f).connect(g).connect(actx.destination); src.start(); nodes = { f, g };
-  }
-  const pa = e => { const r = art3.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
-  art3.addEventListener('pointerdown', e => { if (!p3.vinyl) return; art3.setPointerCapture(e.pointerId); scratchAudio(); actx.resume(); drag = { a: pa(e), t: performance.now() }; });
-  art3.addEventListener('pointermove', e => {
-    if (!drag) return; const a = pa(e), now = performance.now(); let d = a - drag.a;
-    if (d > 180) d -= 360; if (d < -180) d += 360;
-    ang += d; vel = d / Math.max(1, now - drag.t) * 1000; drag = { a, t: now };
-  });
-  ['pointerup', 'pointercancel'].forEach(ev => art3.addEventListener(ev, () => { drag = null; }));
-  function spin(t) {
-    const dt = Math.min(.05, (t - lt) / 1000); lt = t;
-    if (!p3.vinyl) { art3.style.removeProperty('--rot'); art3.style.filter = ''; $('.meta').style.transform = ''; return; }
-    const target = state.playing ? 200 : 0;
-    if (!drag) { vel += (target - vel) * Math.min(1, dt * 3); ang += vel * dt; } else if (performance.now() - drag.t > 60) vel *= .8;
-    const dv = vel - target;
-    art3.style.setProperty('--rot', ang + 'deg');
-    art3.style.filter = `blur(${Math.min(5, Math.abs(dv) / 250)}px)`;
-    $('.meta').style.transform = `skewX(${Math.max(-12, Math.min(12, dv / 120))}deg)`;
-    if (nodes) {
-      nodes.g.gain.setTargetAtTime(drag ? Math.min(1, Math.abs(vel) / 800) * .35 : 0, actx.currentTime, .03);
-      nodes.f.frequency.setTargetAtTime(500 + Math.abs(vel) * 3, actx.currentTime, .03);
-    }
-  }
-
   window.addEventListener('error', e => { const st = $('#status'); if (st) st.textContent = 'Fout: ' + e.message; });
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey) return;
     if (e.key.toLowerCase() === 'x') logout('Opnieuw verbinden.');
   });
 
-  (function frame(t) { requestAnimationFrame(frame); spin(t); })(performance.now());
-  apply3();
 
-  document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey) return;
-    const k = e.key.toLowerCase();
-    if (k === 'r') p3.vinyl = +!p3.vinyl; else return;
-    apply3();
-  });
+  
 
   setInterval(() => {
     const d = $('#dbg'); if (d.hidden) return;
@@ -1131,12 +1095,12 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
   });
 
   /* ===== Telefoon: menu met knoppen (de sneltoetsen bestaan daar niet) en sluitknoppen ===== */
-  const items = [['Mijn dag', 'd'], ['Songtekst', 'l'], ['Layout', 'y'], ['Thema', 't'], ['Klok', 'c'], ['Vinyl', 'r'],
+  const items = [['Mijn dag', 'd'], ['Songtekst', 'l'], ['Layout', 'y'], ['Thema', 't'], ['Klok', 'c'],
     ['Poster nu', 'p'], ['Weekposter', 'w'], ['Moment ★', 'm'], ['Focus', 'z'], ['Screensaver', 's'], ['Fullscreen', 'f'],
-    ['Koppelen', 'k'], ['OBS-link', 'o'], ['Discord', 'g'], ['Zoeken', '/'], ['Equalizer-ring', 'b'], ['Korrel', 'n'], ['Export CSV', 'e'], ['Opnieuw verbinden', 'x']];
+    ['Koppelen', 'k'], ['OBS-link', 'o'], ['Discord', 'g'], ['Zoeken', '/'], ['Export CSV', 'e'], ['Opnieuw verbinden', 'x']];
   const sheet = $('#sheet');
   items.forEach(([label, k]) => {
-    const b = document.createElement('button'); b.textContent = label;
+    const b = document.createElement('button'); b.append(label); const kk = document.createElement('small'); kk.textContent = k.toUpperCase(); b.append(kk);
     b.onclick = () => { sheet.hidden = true; document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); };
     sheet.firstElementChild.appendChild(b);
   });
@@ -1276,7 +1240,6 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
     if (await ctl('PUT', '/me/player/seek?position_ms=' + pos)) { state.progress = pos; state.at = Date.now(); }
   });
   setInterval(async () => {
-    body.classList.toggle('idle', state.id === null && $('#title').textContent === 'Niets aan het afspelen');
     if (state.id && likeFor !== state.id) {
       likeFor = state.id; setLike(false);
       try { const c = await api('/me/tracks/contains?ids=' + state.id); if (likeFor === state.id) setLike(!!(c && c[0])); } catch {}
@@ -1284,14 +1247,7 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
   }, 700);
 
   /* ===== Equalizer-ring (decoratief), PWA ===== */
-  const ring = document.createElement('div'); ring.className = 'eqring';
-  for (let i = 0; i < 60; i++) {
-    const a = document.createElement('i'), b = document.createElement('b');
-    a.style.setProperty('--a', i * 6 + 'deg');
-    b.style.animationDelay = (-Math.random() * 1.4).toFixed(2) + 's'; b.style.animationDuration = (.7 + Math.random() * .8).toFixed(2) + 's';
-    a.appendChild(b); ring.appendChild(a);
-  }
-  $('.art').appendChild(ring);
+  
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -1372,6 +1328,23 @@ body[data-theme=light] :is(#hs,#fc){background:rgba(244,241,236,.95)}
     if (typing || e.ctrlKey || e.metaKey) return;
     if (e.key === '/') { e.preventDefault(); searchOpen(); }
   });
+
+  /* ===== Direct wisselen van nummer ===== */
+  var nextItem = null, holdUntil = 0, holdId = null, polled = false, endFor = null;
+  setTimeout(() => body.classList.add('live'), 1500);
+  setInterval(() => {
+    body.classList.toggle('idle', polled && state.id === null && $('#title').textContent === 'Niets aan het afspelen');
+    if (!state.id || !state.playing || !state.duration) return;
+    if (nowMs() >= state.duration - 150 && endFor !== state.id) {
+      endFor = state.id;
+      if (nextItem && nextItem.id !== state.id) { // we weten al wat er hierna komt: meteen tonen
+        holdUntil = Date.now() + 2500; holdId = nextItem.id;
+        applyPlayback({ item: nextItem, is_playing: true, progress_ms: 0, _f: true });
+      }
+      [400, 1200, 2500].forEach(ms => setTimeout(refreshNow, ms)); // en controleren bij Spotify
+    }
+  }, 200);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });
 
   init().catch(e => showSetup('Fout bij starten: ' + e.message));
 })();
